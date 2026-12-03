@@ -10,11 +10,27 @@
     --color-vault-cloud: #F1F5F9;
     --color-vault-haze: #CAD5E2;
     --color-vault-gold: #FFB900;
-
+    --color-vault-background: #020618;
+    --color-vault-input: #1D293DCC;
+    --color-vault-badge: #16245666;
+    --color-vault-badge-text: #8EC5FF;
+    --color-vault-otp: #1D293DE5;
+    --color-vault-resend: #1D293D4D;
+    --color-vault-resend-border: #1D293D99;
+    --color-vault-email-strip: #1D293D80;
+    --color-vault-email-border: #1D293D;
+    --color-vault-link: #51A2FF;
+    --color-vault-success: #00D492;
+    
     /* font-size */
     --text-vault-12: 12px;
     --text-vault-14: 14px;
-
+    --text-vault-30: 30px;
+    --text-vault-20: 20px;
+    --spacing-vault-48: 48px;
+    --spacing-vault-56: 56px;
+    --spacing-vault-35_41: 35.41px;
+    
     /* Border Radius */
     --radius-vault-8: 8px;
     --radius-vault-12: 12px;
