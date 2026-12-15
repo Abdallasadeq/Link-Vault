@@ -1,17 +1,48 @@
-import {FiShield, FiMail, FiLock, FiEye, FiLogIn, FiGithub} from "react-icons/fi";
+import {FiShield, FiMail, FiLock, FiEye, FiLogIn, FiGithub, FiEyeOff} from "react-icons/fi";
 import { FcGoogle } from "react-icons/fc";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import AuthInput from "../../components/auth/AuthInput";
 import AuthButton from "../../components/auth/AuthButton";
 import { useFormik } from "formik";
+import { login } from "../../services/authService.js";
+import { useState } from "react";
 function Login() {
+    const navigate = useNavigate();
+    const [message, setMessage] = useState("");
+    const [messageType, setMessageType] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
     const formik = useFormik({
     initialValues: {
         email: "",
         password: "",
+        rememberMe: false
     },
-    onSubmit: (values) => {
-        console.log(values);
+    validate: (values) => {
+        const errors = {};
+
+        if (!values.email.trim()) {
+            errors.email = "Email is required";
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
+            errors.email = "Invalid email address";
+        }
+
+        if (!values.password) {
+            errors.password = "Password is required";
+        }
+
+        return errors;
+    },
+    onSubmit: async (values) => {
+        setMessage("");
+        setMessageType("");
+        try {
+            const { rememberMe, ...userData } = values;
+            await login(userData, rememberMe);
+            navigate("/", { replace: true });
+        } catch (error) {
+            setMessage(error.message);
+            setMessageType("error");
+        }
     },
 });
   return (
@@ -32,9 +63,20 @@ function Login() {
             </p>
         </header>
         <div className="bg-vault-midnight border border-vault-graphite rounded-2xl p-7 max-[426px]:px-4">
-            <form onSubmit={formik.handleSubmit}>
+            <form onSubmit={formik.handleSubmit}noValidate>
+                {message && (
+                    <div className={`mb-4 p-3 rounded-xl text-sm ${
+                        messageType === "error"
+                        ? "bg-red-500/10 text-red-400 border border-red-500/20"
+                        : "bg-green-500/10 text-green-400 border border-green-500/20"
+                    }`}>
+                        {message}
+                    </div>
+                )}
                 <div className="mb-4">
                     <AuthInput
+                        onBlur={formik.handleBlur}
+                        error={formik.touched.email && formik.errors.email}
                         label="EMAIL ADDRESS"
                         value={formik.values.email}
                         onChange={formik.handleChange}
@@ -48,7 +90,7 @@ function Login() {
                 </div>
                 <div className="mb-4">
                     <div className="flex items-center justify-between mb-2">
-                        <label htmlFor="id" className="text-vault-12 font-semibold text-vault-haze">
+                        <label htmlFor="password" className="text-vault-12 font-semibold text-vault-haze">
                         PASSWORD
                         </label>
                         <Link
@@ -59,11 +101,19 @@ function Login() {
                         </Link>
                     </div>
                         <AuthInput
+                            onBlur={formik.handleBlur}
+                            error={formik.touched.password && formik.errors.password}
                             id="password"
-                            type="password"
+                            type={showPassword ? "text" : "password"}
                             placeholder="••••••••"
                             leftIcon={<FiLock />}
-                            rightIcon={<FiEye />}
+                            rightIcon={
+                                showPassword
+                                ? <FiEyeOff />
+                                : <FiEye />
+                            }
+                            showPassword={showPassword}
+                            onTogglePassword={() => setShowPassword(!showPassword)}
                             value={formik.values.password}
                             onChange={formik.handleChange}
                             name="password"
@@ -73,6 +123,9 @@ function Login() {
                 <div className="flex items-center gap-2 mb-4">
                     <input
                         type="checkbox"
+                        name="rememberMe"
+                        checked={formik.values.rememberMe}
+                        onChange={formik.handleChange}
                         className="w-3.25 h-3.25 accent-vault-midnight cursor-pointer shrink-0"
                     />
 
@@ -80,7 +133,7 @@ function Login() {
                         Remember me on this device
                     </label>
                 </div>
-                <AuthButton type="submit">
+                <AuthButton type="submit" disabled={formik.isSubmitting}>
                     <FiLogIn className="w-4 h-4" />
                     Sign In
                 </AuthButton>

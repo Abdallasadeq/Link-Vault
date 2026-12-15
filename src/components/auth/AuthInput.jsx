@@ -1,4 +1,4 @@
-function AuthInput({label, id, type = "text", placeholder, leftIcon, rightIcon, value, onChange, name, required}) {
+function AuthInput({label, id, type = "text", placeholder, leftIcon, rightIcon, value, onChange, name, required, showPassword, onTogglePassword, error, onBlur}) {
   return (
     <div>
       {label && (
@@ -18,24 +18,34 @@ function AuthInput({label, id, type = "text", placeholder, leftIcon, rightIcon, 
         )}
 
         <input
+          onBlur={onBlur}
           required={required}
           value={value}
           onChange={onChange}
           name={name}
           id={id}
-          type={type}
+          type={showPassword ? "text" : type}
           placeholder={placeholder}
           className={`w-full h-[42.2px] bg-vault-input border border-vault-graphite rounded-vault-12 ${
             leftIcon ? "pl-8" : "pl-3"
           } ${rightIcon ? "pr-9" : "pr-3"} text-vault-12 text-vault-fog placeholder:text-vault-fog outline-none`}
         />
-
         {rightIcon && (
-          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-vault-mist w-4 h-4">
+          <button
+          type="button"
+          onClick={onTogglePassword}
+          aria-label={showPassword ? "Hide password" : "Show password"}
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-vault-mist w-4 h-4 cursor-pointer"
+          >
             {rightIcon}
-          </span>
+          </button>
         )}
       </div>
+        {error && (
+          <p className="text-red-400 text-[11px] mt-1">
+            {error}
+          </p>
+        )}
     </div>
   );
 }
